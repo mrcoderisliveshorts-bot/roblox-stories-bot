@@ -1,0 +1,59 @@
+{
+  "title": "Fire or ice? I got neither 🔥🧊",
+  "description": "In a world of fire and ice powers, one noob woke up with something else.",
+  "hashtags": ["#roblox", "#fireandice", "#noob", "#story", "#funny"],
+  "topic": "a noob in a fire and ice world gets a room temperature power",
+  "canonical_en": "In a world where everyone has fire or ice powers, a noob's power turns out to be room temperature",
+  "category": "story",
+  "punch_line": 4,
+  "comment_hook": {"text": "Would you pick fire or ice?", "caption": "Would you pick fire or ice?"},
+  "laptop": ["FIRE: 0", "ICE: 0"],
+  "lines": [
+    {
+      "text": "In this world, everyone is born with one power: fire or ice.",
+      "emphasis": "power",
+      "visual": "wide establishing shot, he narrates like a legend",
+      "ceo": {"action": "point", "expression": "neutral"}
+    },
+    {
+      "text": "Fire kids burn the map. Ice kids freeze the map.",
+      "emphasis": "map",
+      "visual": "he mimes flames, then shivers",
+      "ceo": {"action": "raise", "expression": "surprised"}
+    },
+    {
+      "text": "On my sixteenth birthday, my power finally woke up.",
+      "emphasis": "finally",
+      "visual": "proud and hopeful, the POWER card shows question marks",
+      "ceo": {"action": "cheer", "expression": "happy"},
+      "card": {"kind": "stat", "label": "POWER", "value": "???"}
+    },
+    {
+      "text": "A fire kid and an ice kid both stared at my hands.",
+      "emphasis": "stared",
+      "visual": "the fire kid leans in, waiting",
+      "ceo": {"action": "look", "expression": "worried"},
+      "who": "rival"
+    },
+    {
+      "text": "I clapped once, and the whole server became room temperature.",
+      "emphasis": "temperature",
+      "visual": "the twist: nothing happens, a flat stamp lands",
+      "ceo": {"action": "idle", "expression": "closed"},
+      "stamp": {"text": "ROOM TEMP", "color": "blue"}
+    },
+    {
+      "text": "The fire kid sighed. The ice kid sighed. They both left.",
+      "emphasis": "left",
+      "visual": "the ice kid shakes his head and walks off",
+      "ceo": {"action": "sad", "expression": "sad"},
+      "who": "friend"
+    },
+    {
+      "text": "Honestly, being lukewarm is a power too.",
+      "emphasis": "lukewarm",
+      "visual": "he shrugs, completely sure of himself",
+      "ceo": {"action": "nod", "expression": "sceptic"}
+    }
+  ]
+}

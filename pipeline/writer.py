@@ -6,6 +6,7 @@ skits, each used once, so the channel keeps posting through an outage without ev
 """
 import json
 import re
+from pathlib import Path
 
 from . import ideas as ideas_mod
 from .common import PROMPTS, fill, latin_only, log, prompt
@@ -156,6 +157,18 @@ def critic(cfg, session, script, lp):
 # ---------------------------------------------------------------- offline bank
 def bank(lp):
     return json.loads((PROMPTS / f"bank_{lp['code']}.json").read_text(encoding="utf-8"))["scripts"]
+
+
+def from_file(cfg, lp, path):
+    """A one-off hand-written script (a single script object, same shape as a bank entry). Raises when it breaks the rules."""
+    s = json.loads(Path(path).read_text(encoding="utf-8"))
+    problems = validate(s, lp, cfg["writing"])
+    if problems:
+        raise RuntimeError(f"script file {path} breaks the rules: {problems}")
+    s["language"] = lp["code"]
+    s["critic_score"] = None
+    log(f"Script from file: {s['title']}")
+    return s
 
 
 def from_bank(cfg, history, lp, test=False):

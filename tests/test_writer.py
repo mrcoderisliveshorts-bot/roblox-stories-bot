@@ -55,3 +55,13 @@ def test_only_known_short_forms_become_letter_names(cfg):
     lp = languages.profile(cfg, "hi")
     s = {"title": "t", "lines": [{"text": "NO यार मैं ही बॉस हूँ और टीम भी मैं ही हूँ", "caption": "NO yaar main hi boss hoon aur team bhi main hi hoon"}] * 5}
     assert any("Latin letters ['NO']" in p for p in writer.validate(s, lp, cfg["writing"]))
+
+
+def test_story_script_file_is_valid(cfg):
+    """The hand-written fire-and-ice story passes the same rules as every bank script."""
+    from pipeline.common import ROOT
+    lp = languages.profile(cfg, "en")
+    s = writer.from_file(cfg, lp, ROOT / "prompts" / "stories" / "fire_ice_en.json")
+    assert s["language"] == "en" and s["critic_score"] is None
+    assert 0 <= s["punch_line"] < len(s["lines"])
+    assert all(l["caption"] == l["text"] and l["emphasis"] for l in s["lines"])

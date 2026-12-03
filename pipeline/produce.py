@@ -30,8 +30,10 @@ def disclosure(cfg):
     return {"synthetic_youtube": bool(d.get("youtube_synthetic", False)), "ai_label_instagram": bool(d.get("instagram_ai_label", True))}
 
 
-def get_script(cfg, history, stats, lp, session, test):
-    """-> (script, idea or None). Free models first; the offline bank when none can be reached."""
+def get_script(cfg, history, stats, lp, session, test, script_file=None):
+    """-> (script, idea or None). A given script file first; else free models; the offline bank when none can be reached."""
+    if script_file:
+        return writer.from_file(cfg, lp, script_file), None
     if test:
         return writer.from_bank(cfg, history, lp, test=True), None
     if session is not None:
@@ -43,19 +45,19 @@ def get_script(cfg, history, stats, lp, session, test):
     return writer.from_bank(cfg, history, lp), None
 
 
-def produce_one(cfg, history, stats, language, test, preview=False):
+def produce_one(cfg, history, stats, language, test, preview=False, script_file=None):
     stamp = now_ist().strftime("%Y%m%d-%H%M%S")
     lp = languages.profile(cfg, language)
     seed = int(time.time()) % 100_000 if not test else 7
     look = variety.pick(seed, history)
     log(f"=== {language}: main {look['main']} ({look['main_mood']}), places {look['locations']}, music {look['music_style']} ===")
     session = None
-    if not test:
+    if not test and not script_file:
         try:
             session = llm.Session(cfg, seed)
         except llm.LLMUnavailable as e:
             log(f"no free models this run ({e}); offline script bank + auto director", "WARN")
-    script, idea = get_script(cfg, history, stats, lp, session, test)
+    script, idea = get_script(cfg, history, stats, lp, session, test, script_file)
     script = branding.add_outro(cfg, script, language)   # last ~3 s: the CEO says "Follow @outrichguy"
     if script.get("laptop"):
         look["laptop"] = script["laptop"]
@@ -125,9 +127,12 @@ def main():
     ap.add_argument("--release", action="store_true", help="queue the result as a GitHub Release")
     ap.add_argument("--language", default=None, choices=["en", "hi"], help="make one video in this language")
     ap.add_argument("--preview", action="store_true", help="stop before the final render (contact sheets only)")
+    ap.add_argument("--script", default=None, help="use this hand-written script file (one video, never queued)")
     args = ap.parse_args()
     if args.release and (args.test or args.preview):
         sys.exit("--release cannot be combined with --test or --preview")
+    if args.script and args.release:
+        sys.exit("--script makes a one-off video: it cannot be combined with --release")
     cfg = load_config()
     if cfg.get("paused") and not args.test:
         log("Paused in config.yaml — nothing to do.")
@@ -143,7 +148,7 @@ def main():
     failed = []
     for language in todo:
         try:   # one bad video must not cost the others
-            work, meta, idea = produce_one(cfg, history, stats, language, args.test, args.preview)
+            work, meta, idea = produce_one(cfg, history, stats, language, args.test, args.preview, args.script)
             if args.preview:
                 continue
             if args.release:

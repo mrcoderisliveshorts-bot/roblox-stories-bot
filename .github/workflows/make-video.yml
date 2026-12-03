@@ -14,6 +14,10 @@ on:
         type: choice
         default: auto
         options: [auto, en, hi]
+      script:
+        description: "Optional one-off script file in the repo (e.g. prompts/stories/fire_ice_en.json): makes that story as a test video, nothing queued"
+        type: string
+        default: ""
       chain:
         description: "Internal (set by a finished Make while slots still need videos): real run, the gate still decides"
         type: boolean
@@ -120,10 +124,13 @@ jobs:
           # its Google AI Studio key = the Gemini voice (pipeline/gemini_tts.py); test mode gets no key and never calls Gemini
           FREELLMAPI_KEYS: ${{ env.TEST != 'true' && secrets.FREELLMAPI_KEYS || '' }}
           LANGUAGE: ${{ github.event_name == 'workflow_dispatch' && inputs.language || 'auto' }}
+          SCRIPT_FILE: ${{ github.event_name == 'workflow_dispatch' && inputs.script || '' }}
         run: |
           ARGS=""
           if [ "$LANGUAGE" != "auto" ]; then ARGS="--language $LANGUAGE"; fi
-          if [ "$TEST" = "true" ]; then
+          if [ -n "$SCRIPT_FILE" ]; then
+            python -m pipeline.produce --test $ARGS --script "$SCRIPT_FILE"
+          elif [ "$TEST" = "true" ]; then
             python -m pipeline.produce --test $ARGS
           else
             python -m pipeline.produce --release $ARGS
